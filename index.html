@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>LaTeX转Word工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            height: 300px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            line-height: 1.6;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea::placeholder {
+            color: #aaa;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .steps-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .steps-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .steps-section ol {
+            padding-left: 25px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .steps-section li {
+            margin-bottom: 10px;
+        }
+
+        .example-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .example-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .example-section pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .success-message {
+            margin-top: 20px;
+            padding: 15px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .form-group textarea {
+                height: 250px;
+            }
+
+            button {
+                padding: 12px 28px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>LaTeX 转 Word</h1>
+            <p>粘贴您的 LaTeX 代码，一键转换为 Word 文档</p>
+        </div>
+
+        <div class="card">
+            <form id="convertForm">
+                <div class="form-group">
+                    <label for="fileName">输出文件名（可选）</label>
+                    <input type="text" id="fileName" name="fileName" placeholder="输入文件名，如：my_document（无需 .docx 后缀）" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px; transition: border-color 0.3s ease;">
+                </div>
+
+                <div class="form-group">
+                    <label for="latexInput">LaTeX 代码</label>
+                    <textarea id="latexInput" name="latex" placeholder="在此粘贴您的 LaTeX 代码...&#10;&#10;例如：&#10;\documentclass{article}&#10;\begin{document}&#10;这是一个公式：$E=mc^2$&#10;\end{document}"></textarea>
+                </div>
+
+                <div class="btn-container">
+                    <button type="submit" class="btn-primary" id="convertBtn">
+                        <span id="btnText">生成转换文件</span>
+                    </button>
+                    <button type="button" class="btn-secondary" id="clearBtn">清空</button>
+                </div>
+            </form>
+
+            <div class="success-message" id="successMsg">
+                ✓ 文件已生成！请下载以下两个文件到同一目录，然后双击 .bat 文件开始转换。
+            </div>
+
+            <div id="downloadLinks" style="display: none; margin-top: 20px; text-align: center;">
+                <a href="#" id="downloadTex" class="btn-primary" style="display: inline-block; text-decoration: none; padding: 12px 30px; margin-right: 10px;">
+                    📄 下载 .tex 文件
+                </a>
+                <a href="#" id="downloadBat" class="btn-secondary" style="display: inline-block; text-decoration: none; padding: 12px 30px;">
+                    📦 下载转换脚本
+                </a>
+            </div>
+
+            <div class="steps-section">
+                <h3>转换步骤：</h3>
+                <ol>
+                    <li>（可选）输入自定义的输出文件名</li>
+                    <li>在输入框中粘贴您的 LaTeX 代码</li>
+                    <li>点击「生成转换文件」按钮</li>
+                    <li>下载 .tex 文件和 .bat 转换脚本到 <strong>同一目录</strong></li>
+                    <li>双击 .bat 文件，自动调用 pandoc 转换为 Word 文档</li>
+                    <li>转换完成后，在同一目录下找到生成的 Word 文件</li>
+                </ol>
+            </div>
+
+            <div class="example-section">
+                <h3>示例 LaTeX 代码：</h3>
+                <pre>\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+
+\section{数学公式示例}
+
+这是一个行内公式：$E = mc^2$
+
+这是一个显示公式：
+\[
+\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
+\]
+
+矩阵示例：
+\[
+\begin{pmatrix}
+a_{11} & a_{12} & a_{13} \\
+a_{21} & a_{22} & a_{23} \\
+a_{31} & a_{32} & a_{33}
+\end{pmatrix}
+\]
+
+\end{document}</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('convertForm');
+        const latexInput = document.getElementById('latexInput');
+        const convertBtn = document.getElementById('convertBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const fileNameInput = document.getElementById('fileName');
+        const successMsg = document.getElementById('successMsg');
+        const downloadLinks = document.getElementById('downloadLinks');
+        const downloadTex = document.getElementById('downloadTex');
+        const downloadBat = document.getElementById('downloadBat');
+
+        // Store current URLs to revoke before creating new ones
+        let currentTexUrl = null;
+        let currentBatUrl = null;
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const latex = latexInput.value.trim();
+            if (!latex) {
+                alert('请输入 LaTeX 代码');
+                return;
+            }
+
+            // Get custom file name or use default
+            let customName = fileNameInput.value.trim();
+            // Remove .docx extension if user added it
+            customName = customName.replace(/\.docx$/i, '');
+            // Use default name if empty or contains only invalid characters
+            // Allow Chinese characters and letters/numbers/underscores/hyphens/periods
+            if (!customName || !/[\u4e00-\u9fa5a-zA-Z0-9_\-\.]/.test(customName)) {
+                customName = 'output';
+            }
+            // Remove only the strictly invalid characters (keep Chinese)
+            customName = customName.replace(/[<>:"/\\|?*]/g, '');
+
+            // Revoke old URLs before creating new ones
+            if (currentTexUrl) {
+                URL.revokeObjectURL(currentTexUrl);
+            }
+            if (currentBatUrl) {
+                URL.revokeObjectURL(currentBatUrl);
+            }
+
+            // Create files with timestamp to prevent caching
+            const timestamp = Date.now();
+            const texBlob = new Blob([latex], { type: 'text/plain;charset=UTF-8' });
+            currentTexUrl = URL.createObjectURL(texBlob);
+            downloadTex.href = currentTexUrl;
+            downloadTex.download = 'input_' + timestamp + '.tex';
+
+            // Escape special characters in filename for batch file
+            const escapedName = customName.replace(/"/g, '\\"');
+            
+            const batContent = '@echo off\r\n' +
+                'chcp 65001 >nul\r\n' +
+                'echo ==============================================\r\n' +
+                'echo         LaTeX to Word Converter\r\n' +
+                'echo ==============================================\r\n' +
+                'echo.\r\n' +
+                'echo Converting LaTeX to Word using pandoc...\r\n' +
+                'echo.\r\n' +
+                'pandoc -f latex -s "input_' + timestamp + '.tex" -o "' + escapedName + '.docx" --mathml\r\n' +
+                'echo.\r\n' +
+                'if %errorlevel% equ 0 (\r\n' +
+                '    echo SUCCESS! Output file: ' + escapedName + '.docx\r\n' +
+                ') else (\r\n' +
+                '    echo FAILED! Please check your LaTeX code.\r\n' +
+                ')\r\n' +
+                'echo.\r\n' +
+                'echo Press any key to exit...\r\n' +
+                'pause >nul';
+
+            const batBlob = new Blob([batContent], { type: 'text/plain;charset=UTF-8' });
+            currentBatUrl = URL.createObjectURL(batBlob);
+            downloadBat.href = currentBatUrl;
+            downloadBat.download = 'convert_' + timestamp + '.bat';
+
+            successMsg.innerHTML = `✓ 文件已生成！输出文件名：<strong>${customName}.docx</strong>`;
+            successMsg.style.display = 'block';
+            downloadLinks.style.display = 'block';
+        });
+
+        clearBtn.addEventListener('click', () => {
+            latexInput.value = '';
+            fileNameInput.value = '';
+            successMsg.style.display = 'none';
+            downloadLinks.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
